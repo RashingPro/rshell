@@ -1,0 +1,41 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+description = ""
+publish = false
+license = "MIT"
+readme = "docs/README.md"
+documentation = "https://github.com/RashingPro/rshell"
+repository = "https://github.com/RashingPro/rshell"
+authors = ["RashingPro"]
+keywords = []
+categories = []
+
+edition = "2024"
+rust-version = "1.85.1"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[workspace.lints.clippy]
+perf = { level = "deny", priority = -1 }
+
+allow_attributes_without_reason = "deny"
+branches_sharing_code = "warn"
+collapsible_else_if = "deny"
+incompatible_msrv = "forbid"
+inline_trait_bounds = "deny"
+needless_return = "allow"
+new_without_default = "warn"
+str_to_string = "warn"
+use_self = "deny"
+
+[profile.release]
+lto = true
+codegen-units = 1
+
+[workspace.dependencies]
+rshell-core = { path = "crates/rshell-core" }
