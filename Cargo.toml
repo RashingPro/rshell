@@ -40,4 +40,11 @@ codegen-units = 1
 [workspace.dependencies]
 rshell-core = { path = "crates/rshell-core" }
 
+# Lua
+mlua = { version = "0.12.3", default-features = false }
+
+# CLI
 clap = { version = "4.6.10", default-features = false }
+
+# Utils
+thiserror = { version = "2.0.21", default-features = false }
