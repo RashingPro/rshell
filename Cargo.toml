@@ -39,3 +39,5 @@ codegen-units = 1
 
 [workspace.dependencies]
 rshell-core = { path = "crates/rshell-core" }
+
+clap = { version = "4.6.10", default-features = false }
