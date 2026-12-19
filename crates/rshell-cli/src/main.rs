@@ -1,4 +1,7 @@
+extern crate core;
+
 use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand};
+use rshell_core::app::App;
 use std::{path::PathBuf, process::exit};
 
 #[derive(Parser, Debug)]
@@ -64,12 +67,17 @@ fn main() {
         exit(0);
     }
 
-    let Some(subcommand) = &args.command else {
+    let Some(subcommand) = args.command else {
         CliArgs::command().print_help().unwrap();
         exit(0);
     };
 
-    println!("{:#?}", args);
+    match subcommand {
+        Command::ConfigFile(ConfigFileCommand::Run { args }) => {
+            let app = App::new().unwrap();
+            app.run(args.config_path).unwrap();
+        }
+    }
 }
 
 fn get_current_cmd<'a>(

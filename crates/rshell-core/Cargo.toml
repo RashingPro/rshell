@@ -19,5 +19,6 @@ rust-version.workspace = true
 workspace = true
 
 [dependencies]
-thiserror = { workspace = true, default-features = true }
 mlua = { workspace = true, default-features = true, features = ["lua55", "vendored", "async"] }
+tokio = { workspace = true, default-features = false, features = ["rt", "parking_lot"] }
+thiserror = { workspace = true, default-features = true }

@@ -1,6 +1,6 @@
-use crate::lua::{
-    api::build_module,
-    error::{Error, Result}
+use crate::{
+    error::{Error, Result},
+    lua::api::build_module
 };
 use mlua::{
     Lua,
@@ -9,29 +9,33 @@ use mlua::{
     StdLib,
     prelude::{LuaError, LuaResult}
 };
-use std::path::PathBuf;
+use std::path::Path;
 
 pub struct LuaRuntime {
-    lua: Lua,
-    config_file_path: PathBuf
+    lua: Lua
 }
 
+pub struct LuaDeclarations {}
+
 impl LuaRuntime {
-    pub fn new(config_file_path: PathBuf) -> Result<Self> {
+    pub fn new() -> Result<Self> {
         Ok(Self {
             lua: Lua::new_with(StdLib::ALL_SAFE, LuaOptions::default()).map_err(|err| {
                 Error::new_with_message("failed to create Lua VM".to_owned(), err.into())
-            })?,
-            config_file_path
+            })?
         })
     }
 
-    pub async fn run(self) -> Result<()> {
+    pub async fn run(
+        self,
+        config_file_path: impl AsRef<Path>,
+        declarations: &mut LuaDeclarations
+    ) -> Result<()> {
         self.lua
             .scope(|scope| {
-                self.prepare(scope)?;
+                self.prepare(scope, declarations)?;
 
-                let chunk = self.lua.load(&*self.config_file_path);
+                let chunk = self.lua.load(config_file_path.as_ref());
                 chunk.exec()?;
 
                 Ok(())
@@ -47,11 +51,15 @@ impl LuaRuntime {
         Ok(())
     }
 
-    fn prepare<'s>(&'s self, scope: &'s Scope<'s, '_>) -> LuaResult<()> {
+    fn prepare<'s>(
+        &'s self,
+        scope: &'s Scope<'s, '_>,
+        declarations: &mut LuaDeclarations
+    ) -> LuaResult<()> {
         self.lua
             .register_module(
                 "rshell",
-                build_module(&self.lua, scope).map_err(|err| {
+                build_module(&self.lua, scope, declarations).map_err(|err| {
                     LuaError::external(Error::new_with_message(
                         "failed to build RShell module".to_owned(),
                         err.into()
